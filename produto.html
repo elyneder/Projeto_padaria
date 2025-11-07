@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Padaria Ki Pão 🥖</title>
+<style>
+  body { font-family: Arial; background: #fff8e1; margin: 0; padding: 20px; }
+  h1 { text-align: center; background: #f4b400; color: white; padding: 10px; }
+  section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  input, select, button { width: 100%; padding: 10px; margin: 5px 0; border-radius: 5px; border: 1px solid #ccc; }
+  button { background-color: #f4b400; color: white; border: none; cursor: pointer; font-weight: bold; }
+  button:hover { background-color: #d99900; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+  th { background-color: #f4b400; color: white; }
+  .acoes button { width: auto; padding: 5px 10px; margin: 0 2px; }
+  .editar { background-color: #2196f3; }
+  .editar:hover { background-color: #0b7dda; }
+  .excluir { background-color: #e53935; }
+  .excluir:hover { background-color: #b71c1c; }
+</style>
+</head>
+<body>
+  <h1>Padaria Ki Pão</h1>
+
+  <section>
+    <h2>Cadastro de Produto</h2>
+    <input id="idProduto" type="hidden">
+    <input id="nomeProduto" placeholder="Nome do Produto">
+    <input id="precoProduto" type="number" placeholder="Preço (R$)" step="0.01">
+    <input id="quantidadeProduto" type="number" placeholder="Quantidade">
+    <input id="marcaProduto" placeholder="Marca">
+    <button onclick="salvarProduto()">Salvar Produto</button>
+
+    <h3>Produtos Cadastrados</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th><th>Preço (R$)</th><th>Quantidade</th><th>Marca</th><th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="listaProdutos"></tbody>
+    </table>
+  </section>
+
+  <script>
+function salvarProduto() {
+  const id = document.getElementById('idProduto').value;
+  const nome = document.getElementById('nomeProduto').value.trim();
+  const preco = document.getElementById('precoProduto').value.trim();
+  const quantidade = document.getElementById('quantidadeProduto').value.trim();
+  const marca = document.getElementById('marcaProduto').value.trim();
+
+  // 🔹 Validação simples dos campos obrigatórios
+  if (!nome || !preco || !quantidade) {
+    alert("Por favor, preencha os campos Nome, Preço e Quantidade!");
+    return;
+  }
+
+  const dados = new FormData();
+  dados.append('id', id);
+  dados.append('nome', nome);
+  dados.append('preco', preco);
+  dados.append('quantidade', quantidade);
+  dados.append('marca', marca);
+
+  const acao = id ? 'editar' : 'cadastrar';
+
+  fetch(`api/produtos.php?acao=${acao}`, { method: 'POST', body: dados })
+    .then(r => r.json())
+    .then(() => {
+      alert(`Produto ${id ? 'atualizado' : 'cadastrado'} com sucesso!`);
+      limparCampos();
+      listarProdutos();
+    });
+}
+
+function listarProdutos() {
+  fetch('api/produtos.php?acao=listar')
+    .then(r => r.json())
+    .then(lista => {
+      const tbody = document.getElementById('listaProdutos');
+      tbody.innerHTML = '';
+      lista.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.nome}</td>
+          <td>R$ ${parseFloat(p.preco).toFixed(2)}</td>
+          <td>${p.quantidade}</td>
+          <td>${p.marca}</td>
+          <td class="acoes">
+            <button class="editar" onclick="editarProduto(${p.id}, '${p.nome}', ${p.preco}, ${p.quantidade}, '${p.marca}')">✏️ Editar</button>
+            <button class="excluir" onclick="excluirProduto(${p.id})">❌ Excluir</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    });
+}
+
+function editarProduto(id, nome, preco, quantidade, marca) {
+  document.getElementById('idProduto').value = id;
+  document.getElementById('nomeProduto').value = nome;
+  document.getElementById('precoProduto').value = preco;
+  document.getElementById('quantidadeProduto').value = quantidade;
+  document.getElementById('marcaProduto').value = marca;
+}
+
+function excluirProduto(id) {
+  if (!confirm("Deseja realmente excluir este produto?")) return;
+  fetch(`api/produtos.php?acao=excluir&id=${id}`)
+    .then(r => r.json())
+    .then(() => {
+      alert("Produto excluído com sucesso!");
+      listarProdutos();
+    });
+}
+
+function limparCampos() {
+  document.getElementById('idProduto').value = '';
+  document.getElementById('nomeProduto').value = '';
+  document.getElementById('precoProduto').value = '';
+  document.getElementById('quantidadeProduto').value = '';
+  document.getElementById('marcaProduto').value = '';
+}
+
+listarProdutos();
+  </script>
+</body>
+</html>

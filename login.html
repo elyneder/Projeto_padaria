@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Padaria Ki Pão 🥖</title>
+<style>
+  body { font-family: Arial; background: #fff8e1; margin: 0; padding: 20px; }
+  h1 { text-align: center; background: #f4b400; color: white; padding: 10px; }
+  section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  input, select, button { width: 100%; padding: 10px; margin: 5px 0; border-radius: 5px; border: 1px solid #ccc; }
+  button { background-color: #f4b400; color: white; border: none; cursor: pointer; font-weight: bold; }
+  button:hover { background-color: #d99900; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+  th { background-color: #f4b400; color: white; }
+</style>
+</head>
+<body>
+  <h1>Padaria Ki Pão</h1>
+
+  <section>
+    <h2>Login</h2>
+    <input id="loginUsuario" placeholder="Usuário">
+    <input id="loginSenha" type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+  </section>
+
+
+ <script>
+    function login() {
+  const dados = new FormData();
+  dados.append('usuario', document.getElementById('loginUsuario').value);
+  dados.append('senha', document.getElementById('loginSenha').value);
+
+  fetch('api/funcionarios.php?acao=login', { method: 'POST', body: dados })
+    .then(r => r.json())
+    .then(res => {
+      if (res.status === "ok") alert("Login bem-sucedido!");
+      else alert("Usuário ou senha incorretos!");
+    });
+}
+ </script>
+
+</body>
+</html>
